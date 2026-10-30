@@ -24,6 +24,10 @@
 	<string>Tognu uses your location to show departures from nearby stations.</string>
 	<key>WKApplication</key>
 	<true/>
+	<key>WKCompanionAppBundleIdentifier</key>
+	<string>dk.zoren.tognu</string>
+	<key>WKRunsIndependentlyOfCompanionApp</key>
+	<true/>
 	<key>WKWatchOnly</key>
 	<false/>
 </dict>

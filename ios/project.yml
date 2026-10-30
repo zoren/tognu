@@ -54,6 +54,7 @@ targets:
         INFOPLIST_KEY_UIRequiredDeviceCapabilities: armv7
     dependencies:
       - target: TognuWidget
+      - target: TognuWatch
 
   # ---- iOS widget extension --------------------------------------------------
   TognuWidget:
@@ -86,6 +87,7 @@ targets:
       - TognuWatch/Sources
       - TognuWatch/Assets.xcassets
       - Shared/Sources
+      - WatchShared/Sources
       - path: Shared/Resources
         buildPhase: resources
     info:
@@ -94,6 +96,8 @@ targets:
         CFBundleDisplayName: Tognu
         WKApplication: true
         WKWatchOnly: false
+        WKCompanionAppBundleIdentifier: dk.zoren.tognu
+        WKRunsIndependentlyOfCompanionApp: true
         NSLocationWhenInUseUsageDescription: "Tognu uses your location to show departures from nearby stations."
     entitlements:
       path: TognuWatch/TognuWatch.entitlements
@@ -115,6 +119,7 @@ targets:
     sources:
       - TognuWatchWidget/Sources
       - Shared/Sources
+      - WatchShared/Sources
     info:
       path: TognuWatchWidget/Info.plist
       properties:

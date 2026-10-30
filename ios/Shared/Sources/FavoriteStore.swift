@@ -5,6 +5,11 @@ enum AppGroup {
     static let id = "group.dk.zoren.tognu"
 }
 
+/// WatchConnectivity application-context key the iPhone uses to push favorites to the watch.
+enum FavoriteSync {
+    static let contextKey = "favorites"
+}
+
 @MainActor
 final class FavoriteStore: ObservableObject {
     static let shared = FavoriteStore()
@@ -12,16 +17,20 @@ final class FavoriteStore: ObservableObject {
     @Published private(set) var favorites: [FavoriteStation]
 
     private let defaults: UserDefaults
-    private let key = "favorites.v1"
+    nonisolated private static let key = "favorites.v1"
 
     private init() {
         self.defaults = UserDefaults(suiteName: AppGroup.id) ?? .standard
-        if let data = defaults.data(forKey: key),
-           let decoded = try? JSONDecoder().decode([FavoriteStation].self, from: data) {
-            self.favorites = decoded
-        } else {
-            self.favorites = []
-        }
+        self.favorites = Self.load()
+    }
+
+    /// Off-main read for widget extensions and App Intents.
+    nonisolated static func load() -> [FavoriteStation] {
+        let defaults = UserDefaults(suiteName: AppGroup.id) ?? .standard
+        guard let data = defaults.data(forKey: key),
+              let decoded = try? JSONDecoder().decode([FavoriteStation].self, from: data)
+        else { return [] }
+        return decoded
     }
 
     func contains(_ stationId: String) -> Bool {
@@ -41,6 +50,11 @@ final class FavoriteStore: ObservableObject {
         persist()
     }
 
+    func replaceAll(_ favorites: [FavoriteStation]) {
+        self.favorites = favorites
+        persist()
+    }
+
     func remove(stationId: String) {
         favorites.removeAll { $0.stationId == stationId }
         persist()
@@ -48,7 +62,7 @@ final class FavoriteStore: ObservableObject {
 
     private func persist() {
         if let data = try? JSONEncoder().encode(favorites) {
-            defaults.set(data, forKey: key)
+            defaults.set(data, forKey: Self.key)
         }
     }
 }

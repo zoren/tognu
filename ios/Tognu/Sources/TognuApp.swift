@@ -4,6 +4,10 @@ import SwiftUI
 struct TognuApp: App {
     @StateObject private var favorites = FavoriteStore.shared
 
+    init() {
+        WatchSync.shared.start()
+    }
+
     var body: some Scene {
         WindowGroup {
             RootView()
