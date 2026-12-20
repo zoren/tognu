@@ -43,3 +43,17 @@ npm run ingest     # populate tognu.db from the SIRI feed
 ```
 
 `deploy.mjs` runs both `tognu` (server) and `tognu-ingest` (worker) under pm2.
+
+## iOS / watchOS: TestFlight
+
+```
+ios/testflight.sh --bump
+```
+
+Bumps the build number, archives, uploads, then tags the commit
+`ios-v<version>-<build>` and pushes. Everything under `ios/` must be committed
+first. The watch app and widgets ship inside the iOS app.
+
+One-time setup: create the app record in App Store Connect (Apps → “+” → New
+App, platform iOS, bundle ID `dk.zoren.tognu`), then add testers under
+TestFlight.

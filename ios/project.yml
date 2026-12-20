@@ -32,7 +32,21 @@ targets:
       path: Tognu/Info.plist
       properties:
         CFBundleDisplayName: Tognu
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # Only standard HTTPS: skips the export-compliance question on every upload.
+        ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
+        # App Store validation requires all four orientations on iPad.
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
         UIApplicationSupportsMultipleScenes: false
         NSLocationWhenInUseUsageDescription: "Tognu uses your location to show departures from nearby stations."
         NSLocationAlwaysAndWhenInUseUsageDescription: "Tognu watches for nearby favorite stations in the background so the Smart Stack and Dynamic Island can surface live departures."
@@ -65,6 +79,9 @@ targets:
     info:
       path: TognuWidget/Info.plist
       properties:
+        CFBundleDisplayName: Tognu
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     entitlements:
@@ -93,6 +110,10 @@ targets:
       path: TognuWatch/Info.plist
       properties:
         CFBundleDisplayName: Tognu
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # Only standard HTTPS: skips the export-compliance question on every upload.
+        ITSAppUsesNonExemptEncryption: false
         WKApplication: true
         WKWatchOnly: false
         WKCompanionAppBundleIdentifier: dk.zoren.tognu
@@ -122,6 +143,9 @@ targets:
     info:
       path: TognuWatchWidget/Info.plist
       properties:
+        CFBundleDisplayName: Tognu
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     entitlements:
