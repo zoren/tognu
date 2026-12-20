@@ -18,7 +18,7 @@ struct WatchLineBadge: View {
 extension Departure {
     func minutes(from now: Date) -> Int {
         guard let epoch else { return 0 }
-        return max(0, Int((epoch - now.timeIntervalSince1970) / 60))
+        return max(0, Int(ceil((epoch - now.timeIntervalSince1970) / 60)))
     }
 
     var delayMinutes: Int {

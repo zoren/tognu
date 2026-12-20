@@ -1,5 +1,6 @@
 import SwiftUI
 import CoreLocation
+import WidgetKit
 
 @main
 struct TognuWatchApp: App {
@@ -22,10 +23,18 @@ struct TognuWatchApp: App {
     }
 }
 
+enum Route: Hashable {
+    case list
+    case add
+    case board(stationId: String)
+}
+
 struct ContentView: View {
     @EnvironmentObject private var favorites: FavoriteStore
     @EnvironmentObject private var locator: NearbyLocator
     @Environment(\.scenePhase) private var scenePhase
+
+    @State private var path: [Route] = []
 
     private var byDistance: [FavoriteStation] {
         guard let here = locator.location else { return favorites.favorites }
@@ -39,25 +48,33 @@ struct ContentView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            if favorites.favorites.isEmpty {
-                Text("Vælg stationer i iPhone-appen.")
-                    .multilineTextAlignment(.center)
-                    .foregroundStyle(.secondary)
-            } else if let near = nearby {
-                BoardView(favorite: near)
-                    .id(near.stationId)
-                    .toolbar {
-                        ToolbarItem(placement: .topBarTrailing) {
-                            NavigationLink {
-                                StationList(stations: byDistance)
-                            } label: {
-                                Image(systemName: "list.bullet")
+        NavigationStack(path: $path) {
+            Group {
+                if let near = nearby {
+                    BoardView(favorite: near)
+                        .id(near.stationId)
+                        .toolbar {
+                            ToolbarItem(placement: .topBarTrailing) {
+                                NavigationLink(value: Route.list) {
+                                    Image(systemName: "list.bullet")
+                                }
                             }
                         }
+                } else {
+                    StationList(stations: byDistance)
+                }
+            }
+            .navigationDestination(for: Route.self) { route in
+                switch route {
+                case .list:
+                    StationList(stations: byDistance)
+                case .add:
+                    AddStationView(onPick: add)
+                case .board(let id):
+                    if let fav = favorites.favorite(for: id) {
+                        BoardView(favorite: fav)
                     }
-            } else {
-                StationList(stations: byDistance)
+                }
             }
         }
         .onChange(of: scenePhase, initial: true) { _, phase in
@@ -66,6 +83,24 @@ struct ContentView: View {
         .task(id: favorites.favorites) {
             await StationRelevance.update(favorites.favorites)
         }
+    }
+
+    /// Adds the station as a favorite (synced to the iPhone) and opens its board.
+    private func add(_ station: Station) {
+        if !favorites.contains(station.id) {
+            let fav = FavoriteStation(
+                stationId: station.id,
+                name: station.name,
+                latitude: station.latitude,
+                longitude: station.longitude,
+                hiddenLines: []
+            )
+            favorites.upsert(fav)
+            PhoneSync.shared.sendAdded(fav)
+            WidgetCenter.shared.reloadAllTimelines()
+        }
+        // A nearby station becomes the root board by itself.
+        path = nearby?.stationId == station.id ? [] : [.board(stationId: station.id)]
     }
 
     private func distance(_ fav: FavoriteStation, _ here: CLLocation) -> CLLocationDistance {
@@ -77,12 +112,58 @@ private struct StationList: View {
     let stations: [FavoriteStation]
 
     var body: some View {
-        List(stations) { fav in
-            NavigationLink(fav.name) {
-                BoardView(favorite: fav)
+        List {
+            NavigationLink(value: Route.add) {
+                Label("Tilføj station", systemImage: "plus")
+            }
+            ForEach(stations) { fav in
+                NavigationLink(fav.name, value: Route.board(stationId: fav.stationId))
             }
         }
         .navigationTitle("Stationer")
+    }
+}
+
+/// Search all stations by name; without a query, the nearest come first.
+private struct AddStationView: View {
+    let onPick: (Station) -> Void
+
+    @EnvironmentObject private var favorites: FavoriteStore
+    @EnvironmentObject private var locator: NearbyLocator
+    @State private var query = ""
+
+    private var matches: [Station] {
+        let q = query.trimmingCharacters(in: .whitespaces).lowercased()
+        let found = q.isEmpty ? StationCatalog.all : StationCatalog.all.filter { $0.name.lowercased().contains(q) }
+        guard let here = locator.location else { return found }
+        return found.sorted { distance($0, here) < distance($1, here) }
+    }
+
+    var body: some View {
+        List(matches) { station in
+            Button { onPick(station) } label: {
+                HStack {
+                    Text(station.name)
+                    Spacer(minLength: 4)
+                    if favorites.contains(station.id) {
+                        Image(systemName: "star.fill")
+                            .font(.caption2)
+                            .foregroundStyle(.yellow)
+                    } else if let here = locator.location {
+                        Text(Measurement(value: distance(station, here), unit: UnitLength.meters)
+                            .formatted(.measurement(width: .abbreviated, usage: .road)))
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+        }
+        .searchable(text: $query, prompt: "Søg station")
+        .navigationTitle("Tilføj")
+    }
+
+    private func distance(_ station: Station, _ here: CLLocation) -> CLLocationDistance {
+        CLLocation(latitude: station.latitude, longitude: station.longitude).distance(from: here)
     }
 }
 

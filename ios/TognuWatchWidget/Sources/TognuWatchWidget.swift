@@ -37,7 +37,8 @@ struct WatchDepartureProvider: AppIntentTimelineProvider {
         }
         let state = try? await APIClient().state(stations: [fav.stationId])
         let shown = (state?[fav.stationId] ?? []).filter { fav.shows(line: $0.line) }
-        let start = Date.now
+        // Feed times are whole minutes; aligning entries to :00 keeps the rounded-up countdown exact.
+        let start = Date(timeIntervalSince1970: floor(Date.now.timeIntervalSince1970 / 60) * 60)
         let entries = (0..<10).map { i in
             let date = start.addingTimeInterval(Double(i) * 60)
             return WatchDepartureEntry(

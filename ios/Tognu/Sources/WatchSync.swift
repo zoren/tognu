@@ -4,6 +4,7 @@ import WatchConnectivity
 
 /// Pushes favorites (including hidden lines) to the watch as application context.
 /// The watch keeps its own copy, so it works on cellular without the phone.
+/// Favorites added on the watch arrive as user info and are merged in here.
 @MainActor
 final class WatchSync: NSObject, WCSessionDelegate {
     static let shared = WatchSync()
@@ -31,6 +32,22 @@ final class WatchSync: NSObject, WCSessionDelegate {
 
     nonisolated func session(_ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: Error?) {
         Task { @MainActor in self.push(FavoriteStore.shared.favorites) }
+    }
+
+    /// A favorite added on the watch. Adding it here pushes the full list back,
+    /// which confirms it to the watch.
+    nonisolated func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) {
+        guard let data = userInfo[FavoriteSync.addedKey] as? Data,
+              let favorite = try? JSONDecoder().decode(FavoriteStation.self, from: data)
+        else { return }
+        Task { @MainActor in
+            let store = FavoriteStore.shared
+            if store.contains(favorite.stationId) {
+                self.push(store.favorites)
+            } else {
+                store.upsert(favorite)
+            }
+        }
     }
 
     nonisolated func sessionDidBecomeInactive(_ session: WCSession) {}

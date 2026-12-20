@@ -5,9 +5,11 @@ enum AppGroup {
     static let id = "group.dk.zoren.tognu"
 }
 
-/// WatchConnectivity application-context key the iPhone uses to push favorites to the watch.
+/// WatchConnectivity keys: the iPhone pushes the full favorites list as application context,
+/// the watch sends favorites added on the watch as user info.
 enum FavoriteSync {
     static let contextKey = "favorites"
+    static let addedKey = "addedFavorite"
 }
 
 @MainActor
