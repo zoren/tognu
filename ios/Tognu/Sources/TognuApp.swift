@@ -1,4 +1,5 @@
 import SwiftUI
+import WidgetKit
 
 @main
 struct TognuApp: App {
@@ -12,6 +13,9 @@ struct TognuApp: App {
         WindowGroup {
             RootView()
                 .environmentObject(favorites)
+                .onChange(of: favorites.favorites) {
+                    WidgetCenter.shared.reloadAllTimelines()
+                }
         }
     }
 }

@@ -1,6 +1,7 @@
 import Foundation
 import Combine
 import WatchConnectivity
+import WidgetKit
 
 /// Pushes favorites (including hidden lines) to the watch as application context.
 /// The watch keeps its own copy, so it works on cellular without the phone.
@@ -46,6 +47,8 @@ final class WatchSync: NSObject, WCSessionDelegate {
                 self.push(store.favorites)
             } else {
                 store.upsert(favorite)
+                // The app may be running in the background here, with no view to notice the change.
+                WidgetCenter.shared.reloadAllTimelines()
             }
         }
     }

@@ -76,6 +76,7 @@ targets:
     sources:
       - TognuWidget/Sources
       - Shared/Sources
+      - WatchShared/Sources/WatchLineBadge.swift
     info:
       path: TognuWidget/Info.plist
       properties:
